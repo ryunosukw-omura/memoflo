@@ -51,7 +51,7 @@ body {
     width: 100vw;
     height: 100vh;
 
-   background-image: url("images/memory-flow-bg.jpg.jpg");
+   background-image: url("images/wedding-bg.png");
 
     background-size:
         cover;
@@ -1811,7 +1811,7 @@ body.mf-modal-open {
     position: fixed;
     inset: 0;
 
-    background-image: url("./images/memory-flow-bg.jpg.jpg");
+    background-image: url("./images/wedding-bg.jpg");
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -1820,4 +1820,8 @@ body.mf-modal-open {
     height: 100vh;
 
     z-index: -10;
+}
+/* 背景画像にタイトルが入っているため非表示 */
+.wedding-title {
+    display: none !important;
 }
