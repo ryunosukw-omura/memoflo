@@ -4,11 +4,7 @@
 
    写真が散らばる
         ↓
-   ♥ ハートへ集合
-        ↓
-   ♥で静止
-        ↓
-   同じ写真が★へ変形
+   ★ 星へ集合
         ↓
    ★で静止
         ↓
@@ -221,266 +217,6 @@ async function getFinalePhotos() {
 
 
 /* =========================================================
-   ♥ ハート配置
-
-   今回の重要変更点。
-
-   ハートの「線」ではなく
-   ハートの内側を判定して、
-   中まで写真で埋める。
-========================================================= */
-
-function generateHeartLayout(photoCount) {
-
-    function insideHeart(x, y) {
-
-        const a =
-            x * x
-            +
-            y * y
-            -
-            1;
-
-        return (
-            a * a * a
-            -
-            x * x * y * y * y
-        ) <= 0;
-    }
-
-
-    let bestPoints = [];
-    let bestDifference = Infinity;
-
-
-    /*
-       写真枚数にちょうど良い
-       格子の細かさを自動で探す
-    */
-
-    for (
-        let step = 0.34;
-        step >= 0.075;
-        step -= 0.005
-    ) {
-
-        const points = [];
-
-        let row = 0;
-
-
-        for (
-            let y = -1.12;
-            y <= 1.18;
-            y += step
-        ) {
-
-            /*
-               1段おきに少しずらすことで
-               写真の隙間を減らす
-            */
-
-            const offset =
-                (row % 2)
-                *
-                step
-                *
-                0.5;
-
-
-            for (
-                let x =
-                    -1.28
-                    +
-                    offset;
-
-                x <= 1.28;
-
-                x += step
-            ) {
-
-                /*
-                   ハート内部だけ採用
-                */
-
-                if (
-                    insideHeart(
-                        x,
-                        -y
-                    )
-                ) {
-
-                    points.push({
-
-                        /*
-                           横幅
-                        */
-
-                        x:
-                            50
-                            +
-                            x
-                            *
-                            28.5,
-
-                        /*
-                           高さ
-                        */
-
-                        y:
-                            49
-                            +
-                            y
-                            *
-                            27.0
-                    });
-                }
-            }
-
-            row++;
-        }
-
-
-        const difference =
-            Math.abs(
-                points.length
-                -
-                photoCount
-            );
-
-
-        if (
-            difference
-            <
-            bestDifference
-        ) {
-
-            bestDifference =
-                difference;
-
-            bestPoints =
-                points;
-        }
-    }
-
-
-    /*
-       配置点の方が多い場合。
-
-       上から単純に削除すると
-       ハートの下側が消えてしまうので
-       全体から均等に取る。
-    */
-
-    if (
-        bestPoints.length
-        >
-        photoCount
-    ) {
-
-        const selected = [];
-
-
-        for (
-            let i = 0;
-            i < photoCount;
-            i++
-        ) {
-
-            const index =
-                Math.floor(
-                    i
-                    *
-                    bestPoints.length
-                    /
-                    photoCount
-                );
-
-
-            selected.push(
-                bestPoints[index]
-            );
-        }
-
-
-        bestPoints =
-            selected;
-    }
-
-
-    /*
-       万が一写真の方が多かった場合。
-
-       ハート内部へ追加する。
-    */
-
-    let safety = 0;
-
-
-    while (
-        bestPoints.length
-        <
-        photoCount
-        &&
-        safety
-        <
-        20000
-    ) {
-
-        safety++;
-
-
-        const x =
-            -1.25
-            +
-            Math.random()
-            *
-            2.5;
-
-
-        const y =
-            -1.08
-            +
-            Math.random()
-            *
-            2.18;
-
-
-        if (
-            insideHeart(
-                x,
-                -y
-            )
-        ) {
-
-            bestPoints.push({
-
-                x:
-                    50
-                    +
-                    x
-                    *
-                    28.5,
-
-                y:
-                    49
-                    +
-                    y
-                    *
-                    27.0
-            });
-        }
-    }
-
-
-    return bestPoints.slice(
-        0,
-        photoCount
-    );
-}
-
-
-/* =========================================================
    ★ 星の形
 
    今回は左右を短くする。
@@ -662,7 +398,7 @@ function generateStarLayout(photoCount) {
     */
 
     for (
-        let step = 12;
+                let step = 12;
         step >= 2.2;
         step -= 0.12
     ) {
@@ -905,10 +641,9 @@ function getFinalePhotoDimensions(
    1枚の写真に
 
    ・散らばり位置
-   ・♥位置
    ・★位置
 
-   を全部持たせる
+   を持たせる
 ========================================================= */
 
 function buildFinalePhotos(photos) {
@@ -925,12 +660,6 @@ function buildFinalePhotos(photos) {
 
 
     stage.innerHTML = "";
-
-
-    const heartPoints =
-        generateHeartLayout(
-            photos.length
-        );
 
 
     const starLayout =
@@ -956,19 +685,11 @@ function buildFinalePhotos(photos) {
             index
         ) {
 
-            const heartPoint =
-                heartPoints[index];
-
-
             const starPoint =
                 starPoints[index];
 
 
-            if (
-                !heartPoint
-                ||
-                !starPoint
-            ) {
+            if (!starPoint) {
 
                 return;
             }
@@ -985,22 +706,6 @@ function buildFinalePhotos(photos) {
 
 
             photo.alt = "";
-
-
-            /* =============================================
-               ♥位置
-            ============================================= */
-
-            photo.style.setProperty(
-                "--heart-x",
-                heartPoint.x + "%"
-            );
-
-
-            photo.style.setProperty(
-                "--heart-y",
-                heartPoint.y + "%"
-            );
 
 
             /* =============================================
@@ -1024,8 +729,8 @@ function buildFinalePhotos(photos) {
 
                サイズ差は少しだけにする。
 
-               バラバラ感は残すが、
-               ♥と★の形が崩れないようにする。
+               バラバラ感を残しながら、
+               星の形が崩れないようにする。
             ============================================= */
 
             const sizeVariation =
@@ -1178,67 +883,28 @@ function showScatteredPhotos() {
 
 
 /* =========================================================
-   ♥へ集合
+   ★へ集合
 ========================================================= */
 
-function assemblePhotoHeart() {
+function assemblePhotoStar() {
 
     const overlay =
         document.getElementById(
             "finaleOverlay"
         );
 
-
     if (!overlay) {
         return;
     }
-
-
-    overlay.classList.remove(
-        "finale-star-assembled"
-    );
-
-
-    overlay.classList.add(
-        "finale-heart-assembled"
-    );
-}
-
-
-/* =========================================================
-   ♥ → ★
-========================================================= */
-
-function transformHeartToStar() {
-
-    const overlay =
-        document.getElementById(
-            "finaleOverlay"
-        );
-
-
-    if (!overlay) {
-        return;
-    }
-
 
     const photos =
         document.querySelectorAll(
             "#finalePhotoStage .finale-photo"
         );
 
-
-    /*
-       ♥から★への変形は
-       ほぼ一斉に動かす。
-
-       少しだけ時間差をつけて
-       有機的な動きにする。
-    */
-
+    // 星への集合は少しだけ時間差をつけて自然に動かす。
     photos.forEach(
         function (photo) {
-
             photo.style.setProperty(
                 "--move-delay",
                 (
@@ -1252,16 +918,12 @@ function transformHeartToStar() {
         }
     );
 
-
-    overlay.classList.remove(
-        "finale-heart-assembled"
-    );
-
-
     overlay.classList.add(
         "finale-star-assembled"
     );
 }
+
+
 /* =========================================================
    ★を消す
 ========================================================= */
@@ -1310,8 +972,6 @@ function showFinaleThankYou() {
         1300
     );
 }
-
-
 /* =========================================================
    SPECIAL THANKS
 ========================================================= */
@@ -1357,12 +1017,10 @@ function showFinaleSpecialThanks() {
    流れ
 
    ① 写真が散らばって出る
-   ② ♥へ集合
-   ③ ♥完成状態を見せる
-   ④ 同じ写真が★へ変形
-   ⑤ ★完成状態を見せる
-   ⑥ THANK YOU
-   ⑦ Special Thanks
+   ② ★へ集合
+   ③ ★完成状態を見せる
+   ④ THANK YOU
+   ⑤ Special Thanks
 ========================================================= */
 
 async function startWeddingFinale() {
@@ -1422,7 +1080,6 @@ async function startWeddingFinale() {
     overlay.classList.remove(
         "finale-active",
         "finale-scattered",
-        "finale-heart-assembled",
         "finale-star-assembled",
         "finale-star-fade"
     );
@@ -1481,7 +1138,6 @@ async function startWeddingFinale() {
        この時点で各写真に
 
        ・散らばり位置
-       ・♥位置
        ・★位置
 
        が設定される
@@ -1537,13 +1193,13 @@ async function startWeddingFinale() {
     /* =====================================================
        STEP 2
 
-       ♥へ集合開始
+       ★へ集合開始
     ===================================================== */
 
     addFinaleTimer(
         function () {
 
-            assemblePhotoHeart();
+            assemblePhotoStar();
 
         },
         1800
@@ -1551,43 +1207,13 @@ async function startWeddingFinale() {
 
 
     /*
-       CSS側で約3.6秒かけて移動。
-
-       1.8秒で集合開始
-            ↓
-       約5.4秒で♥完成
-            ↓
-       約3秒間♥を見せる
+       写真は約3.6秒かけて星の形に集合。
+       約5.4秒で星が完成し、そのまま見せる。
     */
 
 
     /* =====================================================
        STEP 3
-
-       ♥ → ★へ変形
-    ===================================================== */
-
-    addFinaleTimer(
-        function () {
-
-            transformHeartToStar();
-
-        },
-        8500
-    );
-
-
-    /*
-       8.5秒で★への変形開始
-            ↓
-       約12.1秒で★完成
-
-       ★完成後も約4秒見せる
-    */
-
-
-    /* =====================================================
-       STEP 4
 
        ★を消して
        THANK YOU
@@ -1604,7 +1230,7 @@ async function startWeddingFinale() {
 
 
     /* =====================================================
-       STEP 5
+       STEP 4
 
        Special Thanks
     ===================================================== */
@@ -1646,7 +1272,6 @@ function stopWeddingFinale() {
         overlay.classList.remove(
             "finale-active",
             "finale-scattered",
-            "finale-heart-assembled",
             "finale-star-assembled",
             "finale-star-fade"
         );
@@ -1722,8 +1347,6 @@ function stopWeddingFinale() {
     finaleRunning =
         false;
 }
-
-
 /* =========================================================
    SUPABASE REALTIME
 
